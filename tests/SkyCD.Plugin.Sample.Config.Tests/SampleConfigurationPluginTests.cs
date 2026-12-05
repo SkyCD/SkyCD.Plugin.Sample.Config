@@ -43,9 +43,9 @@ public sealed class SampleConfigurationPluginTests
                 [SampleConfigurationEditor.GreetingKey] = greeting,
                 [SampleConfigurationEditor.SignatureKey] = signature
             }
-        });
+        }, TestContext.Current.CancellationToken);
 
-        var result = await page.AcceptAsync();
+        var result = await page.AcceptAsync(TestContext.Current.CancellationToken);
 
         Assert.True(result.Success, result.Error);
         Assert.Equal(expectedGreeting, result.Settings![SampleConfigurationEditor.GreetingKey]);
@@ -59,9 +59,9 @@ public sealed class SampleConfigurationPluginTests
         using var page = await plugin.CreatePageAsync(new PluginConfigurationRequest
         {
             ConfigurationId = "sample.configuration.general"
-        });
+        }, TestContext.Current.CancellationToken);
         page.Dispose();
 
-        Assert.Throws<ObjectDisposedException>(() => { _ = page.AcceptAsync(); });
+        Assert.Throws<ObjectDisposedException>(() => { _ = page.AcceptAsync(TestContext.Current.CancellationToken); });
     }
 }
