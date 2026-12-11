@@ -1,0 +1,2 @@
+errors:
+  unsupported_configuration: "Unsupported configuration '{0}'."

@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using SkyCD.Plugin.Sample.Config.Configuration;
 using SkyCD.SDK.Capabilities.Configuration;
 using SkyCD.Testing;
+using SkyCD.SDK.Localization;
 using Xunit;
 
 namespace SkyCD.Plugin.Sample.Config.Tests;
@@ -16,7 +17,8 @@ public sealed class SampleConfigurationPluginTests
         var metadata = PluginAssemblyMetadata.Inspect(typeof(SampleConfigurationPlugin).Assembly);
 
         Assert.Equal("SkyCD.Plugin.Sample.Configuration", metadata.Id);
-        Assert.Contains(typeof(SampleConfigurationPlugin), metadata.CapabilityTypes);
+        Assert.True(typeof(IPluginConfigurationCapability).IsAssignableFrom(typeof(SampleConfigurationPlugin)));
+        Assert.Single(typeof(SampleConfigurationPlugin).GetConstructors());
     }
 
     [Fact]
@@ -63,5 +65,38 @@ public sealed class SampleConfigurationPluginTests
         page.Dispose();
 
         Assert.Throws<ObjectDisposedException>(() => { _ = page.AcceptAsync(TestContext.Current.CancellationToken); });
+    }
+
+    [Fact]
+    public async Task UnsupportedRequestUsesThePluginCatalogAndKeepsTheId()
+    {
+        const string id = "sample.unknown";
+        var registry = new RecordingRegistry();
+        var plugin = new SampleConfigurationPlugin(new LithuanianTranslations(), registry);
+        using var page = await plugin.CreatePageAsync(new PluginConfigurationRequest { ConfigurationId = id },
+            TestContext.Current.CancellationToken);
+        var result = await page.AcceptAsync(TestContext.Current.CancellationToken);
+
+        var catalog = Assert.IsType<EmbeddedTranslationCatalog>(registry.Catalog);
+        Assert.Contains("unsupported_configuration:", catalog.GetCatalog("en"));
+        Assert.Contains("unsupported_configuration:", catalog.GetCatalog("lt"));
+        Assert.False(result.Success);
+        Assert.Equal($"Nepalaikoma konfigūracija „{id}“.", result.Error);
+    }
+
+    private sealed class RecordingRegistry : ITranslationRegistry
+    {
+        public EmbeddedTranslationCatalog? Catalog { get; private set; }
+
+        public void RegisterCatalog(EmbeddedTranslationCatalog catalog) => Catalog = catalog;
+    }
+
+    private sealed class LithuanianTranslations : ITranslationProvider
+    {
+        public IReadOnlyDictionary<string, string> GetTranslations() => new Dictionary<string, string>();
+
+        public string Format(string key, params object[] arguments) => key == "errors.unsupported_configuration"
+            ? $"Nepalaikoma konfigūracija „{arguments[0]}“."
+            : key;
     }
 }
