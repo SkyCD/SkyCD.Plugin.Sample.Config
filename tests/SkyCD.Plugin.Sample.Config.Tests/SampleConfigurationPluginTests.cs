@@ -1,9 +1,11 @@
+using SkyCD.SDK.Services;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Sample.Config.Configuration;
 using SkyCD.SDK.Capabilities.Configuration;
-using SkyCD.Testing;
+using System.Reflection;
+using SkyCD.SDK.Attributes;
 using SkyCD.SDK.Localization;
 using Xunit;
 
@@ -14,9 +16,9 @@ public sealed class SampleConfigurationPluginTests
     [Fact]
     public void AssemblyDeclaresConfigurationCapability()
     {
-        var metadata = PluginAssemblyMetadata.Inspect(typeof(SampleConfigurationPlugin).Assembly);
+        var pluginId = typeof(SampleConfigurationPlugin).Assembly.GetCustomAttribute<PluginIdAttribute>();
 
-        Assert.Equal("SkyCD.Plugin.Sample.Configuration", metadata.Id);
+        Assert.Equal("SkyCD.Plugin.Sample.Configuration", pluginId?.Id);
         Assert.True(typeof(IPluginConfigurationCapability).IsAssignableFrom(typeof(SampleConfigurationPlugin)));
         Assert.Single(typeof(SampleConfigurationPlugin).GetConstructors());
     }
@@ -71,28 +73,32 @@ public sealed class SampleConfigurationPluginTests
     public async Task UnsupportedRequestUsesThePluginCatalogAndKeepsTheId()
     {
         const string id = "sample.unknown";
-        var registry = new RecordingRegistry();
-        var plugin = new SampleConfigurationPlugin(new LithuanianTranslations(), registry);
+        var translations = new LithuanianTranslations();
+        var plugin = new SampleConfigurationPlugin(translations);
         using var page = await plugin.CreatePageAsync(new PluginConfigurationRequest { ConfigurationId = id },
             TestContext.Current.CancellationToken);
         var result = await page.AcceptAsync(TestContext.Current.CancellationToken);
 
-        var catalog = Assert.IsType<EmbeddedTranslationCatalog>(registry.Catalog);
+        var catalog = Assert.IsType<EmbeddedTranslationCatalog>(translations.Catalog);
         Assert.Contains("unsupported_configuration:", catalog.GetCatalog("en"));
         Assert.Contains("unsupported_configuration:", catalog.GetCatalog("lt"));
         Assert.False(result.Success);
         Assert.Equal($"Nepalaikoma konfigūracija „{id}“.", result.Error);
     }
 
-    private sealed class RecordingRegistry : ITranslationRegistry
+    private sealed class LithuanianTranslations : ITranslationService
     {
         public EmbeddedTranslationCatalog? Catalog { get; private set; }
 
         public void RegisterCatalog(EmbeddedTranslationCatalog catalog) => Catalog = catalog;
-    }
 
-    private sealed class LithuanianTranslations : ITranslationProvider
-    {
+        public System.Collections.Generic.IReadOnlyList<SkyCD.SDK.Capabilities.AutoTranslation.ConfiguredAutomaticTranslator>
+            ConfiguredAutomaticTranslators => [];
+
+        public System.Threading.Tasks.Task<string> DoAutomaticTranslatationAsync(string serviceId, string text,
+            string? langFrom, string langTo, System.Threading.CancellationToken cancellationToken = default)
+            => throw new System.NotSupportedException();
+
         public IReadOnlyDictionary<string, string> GetTranslations() => new Dictionary<string, string>();
 
         public string Format(string key, params object[] arguments) => key == "errors.unsupported_configuration"

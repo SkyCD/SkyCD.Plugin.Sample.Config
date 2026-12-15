@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <ItemGroup>
         <EmbeddedResource Include="Translations/*.yaml" />
-        <PackageReference Include="SkyCD.UI.Components" Version="[0.1.0-alpha.7]" PrivateAssets="all" />
+        <PackageReference Include="SkyCD.UI.Components" Version="[0.1.0-alpha.13]" PrivateAssets="all" />
     </ItemGroup>
     <ItemGroup>
         <PackageReference Include="SkyCD.SDK" Version="[$(SkyCdSdkVersion)]" PrivateAssets="all"/>
@@ -10,7 +10,7 @@
         <TargetFramework>net10.0</TargetFramework>
         <ImplicitUsings>disable</ImplicitUsings>
         <Nullable>enable</Nullable>
-        <Version>1.0.4</Version>
+        <Version>1.0.5</Version>
         <RepositoryUrl>https://github.com/SkyCD/SkyCD.Plugin.Sample.Config</RepositoryUrl>
         <PackageProjectUrl>https://github.com/SkyCD/SkyCD.Plugin.Sample.Config</PackageProjectUrl>
         <PackageLicenseExpression>BSD-2-Clause</PackageLicenseExpression>
