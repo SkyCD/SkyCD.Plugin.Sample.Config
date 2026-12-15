@@ -1,3 +1,4 @@
+using SkyCD.SDK.Services;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,12 +12,12 @@ namespace SkyCD.Plugin.Sample.Config.Configuration;
 /// <summary>Demonstrates an embedded, session-local Options draft with no UI dependency for headless use.</summary>
 public sealed class SampleConfigurationPlugin : IPluginConfigurationCapability
 {
-    private readonly ITranslationProvider? translations;
+    private readonly ITranslationService? translations;
 
-    public SampleConfigurationPlugin(ITranslationProvider? translations = null, ITranslationRegistry? registry = null)
+    public SampleConfigurationPlugin(ITranslationService? translations = null)
     {
         this.translations = translations;
-        registry?.RegisterCatalog(new EmbeddedTranslationCatalog(typeof(SampleConfigurationPlugin).Assembly,
+        translations?.RegisterCatalog(new EmbeddedTranslationCatalog(typeof(SampleConfigurationPlugin).Assembly,
             "SkyCD.Plugin.Sample.Config.Translations."));
     }
 
