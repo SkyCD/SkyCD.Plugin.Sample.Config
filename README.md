@@ -59,7 +59,7 @@ the defaults on first run) and returns them when you choose Save.
 
 - Report bugs and request features through [GitHub Issues](https://github.com/SkyCD/SkyCD.Plugin.Sample.Config/issues).
 - To fix a bug or add a feature, fork the repository and open a pull request against `main`.
-- Development setup: .NET 10 SDK. This repository builds from the published SkyCD
+- Development setup: the current .NET SDK. This repository builds from the published SkyCD
   packages (SkyCD.SDK defines the plugin contracts), so no SkyCD host checkout is
   needed. Restore requires access to the SkyCD GitHub Packages feed with a credential
   that has `read:packages` access.
