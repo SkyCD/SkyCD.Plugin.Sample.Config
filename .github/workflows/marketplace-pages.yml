@@ -25,5 +25,5 @@ jobs:
     with:
       publish: true
       display-name: Sample Configuration
-      min-host-version: '3.0.0''
+      min-host-version: '3.0.0'
       min-host-version-since: '1.0.5'
