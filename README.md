@@ -69,5 +69,3 @@ the defaults on first run) and returns them when you choose Save.
   prefixed by `v`. GitHub Actions builds the package, publishes it to GitHub Packages,
   and attaches it to the GitHub Release. The Pages workflow regenerates the marketplace
   manifest and the NuGet registration feed from published releases.
-
-Licensed under BSD-2-Clause. See LICENSE.
