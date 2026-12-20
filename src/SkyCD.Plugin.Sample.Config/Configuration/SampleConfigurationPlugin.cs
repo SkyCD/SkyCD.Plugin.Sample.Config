@@ -1,58 +1,24 @@
-using SkyCD.SDK.Services;
-using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
+using SkyCD.Plugin.Sample.Config.Models;
 using SkyCD.SDK.Capabilities.Configuration;
 using SkyCD.SDK.Localization;
+using SkyCD.SDK.Services;
 
 namespace SkyCD.Plugin.Sample.Config.Configuration;
 
-/// <summary>Demonstrates an embedded, session-local Options draft with no UI dependency for headless use.</summary>
+/// <summary>Demonstrates a plugin-owned typed settings collection and an embedded Options page.</summary>
 public sealed class SampleConfigurationPlugin : IPluginConfigurationCapability
 {
-    private readonly ITranslationService? translations;
-
-    public SampleConfigurationPlugin(ITranslationService? translations = null)
+    public SampleConfigurationPlugin(IPluginDatabaseService database, IUserInterfaceService? userInterface = null,
+        ITranslationService? translations = null)
     {
-        this.translations = translations;
         translations?.RegisterCatalog(new EmbeddedTranslationCatalog(typeof(SampleConfigurationPlugin).Assembly,
             "SkyCD.Plugin.Sample.Config.Translations."));
+        ConfigurationPages = new Dictionary<string, IPluginConfigurationPage>
+        {
+            [SampleOptionsPage.PageId] = new SampleOptionsPage(database.GetSettingsCollection<SampleSettings, string>(), userInterface, translations)
+        };
     }
 
-    private string Unsupported(string id)
-    {
-        const string key = "errors.unsupported_configuration";
-        return translations?.Format(key, id) is { } text && text != key
-            ? text
-            : $"Unsupported configuration '{id}'.";
-    }
-
-    public IReadOnlyList<PluginConfigurationDescriptor> Configurations { get; } = [new(
-        "sample.configuration.general", "Sample Configuration")];
-
-    public Task<PluginConfigurationPage> CreatePageAsync(PluginConfigurationRequest request,
-        CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(request);
-        cancellationToken.ThrowIfCancellationRequested();
-        var supported = Configurations.Any(descriptor =>
-            descriptor.ConfigurationId.Equals(request.ConfigurationId, StringComparison.OrdinalIgnoreCase));
-        var editor = new SampleConfigurationEditor(request.CurrentSettings);
-        SampleConfigurationPage? view = null;
-        return Task.FromResult(new PluginConfigurationPage(
-            () => view = new SampleConfigurationPage(editor),
-            token =>
-            {
-                token.ThrowIfCancellationRequested();
-                view?.UpdateDraft();
-                return Task.FromResult(new PluginConfigurationResult
-                {
-                    Success = supported,
-                    Error = supported ? null : Unsupported(request.ConfigurationId),
-                    Settings = editor.BuildSettings()
-                });
-            }));
-    }
+    public IReadOnlyDictionary<string, IPluginConfigurationPage> ConfigurationPages { get; }
 }

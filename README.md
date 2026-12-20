@@ -36,12 +36,12 @@ plugin's settings page appears in SkyCD, and read the source under
    Configuration** at the bottom of the options sidebar.
 2. Edit the two fields: **Greeting** (default: "Hello from SkyCD") and **Signature**
    (default: "Sample configuration plugin").
-3. Choose **Save**. The page hands both values back to SkyCD as this plugin's settings,
-   and they appear again the next time you open the page.
+3. Choose **Save**. The page instance commits both values through the plugin's typed SDK settings collection.
+   They appear again the next time you open the page.
 
-The sample keeps its code free of file or database writes so the source stays small
-enough to read in one sitting. When you build your own plugin, decide how your settings
-will be stored and follow this pattern for the page itself.
+The sample obtains its typed settings collection from `IPluginDatabaseService`. Each page
+instance tracks local edits and persists them only when `CommitAsync` is called.
+Discarding the page leaves saved settings intact.
 
 ## Configuration
 
@@ -53,7 +53,7 @@ The plugin contributes one page, **Sample Configuration**, to the SkyCD Options 
   key `signature`.
 
 Both values are plain strings. The page starts each session from the saved values (or
-the defaults on first run) and returns them when you choose Save.
+the defaults on first run) and commits them when you choose Save.
 
 ## Contributing
 
