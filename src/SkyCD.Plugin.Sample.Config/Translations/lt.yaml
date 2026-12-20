@@ -1,2 +1,2 @@
-errors:
-  unsupported_configuration: "Nepalaikoma konfigūracija „{0}“."
+configuration:
+  title: "Pavyzdinė konfigūracija"
