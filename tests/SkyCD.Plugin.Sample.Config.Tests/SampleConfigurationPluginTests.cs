@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using SkyCD.Plugin.Sample.Config.Configuration;
 using SkyCD.Plugin.Sample.Config.Models;
 using SkyCD.SDK.Attributes;
-using SkyCD.SDK.Capabilities.Configuration;
+using SkyCD.SDK.UI.Configuration;
 using Xunit;
 
 namespace SkyCD.Plugin.Sample.Config.Tests;
