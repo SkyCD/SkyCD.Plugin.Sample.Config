@@ -1,9 +1,10 @@
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Sample.Config.Models;
-using SkyCD.SDK.Capabilities.Configuration;
-using SkyCD.SDK.Collections;
-using SkyCD.SDK.Services;
+using SkyCD.SDK.UI.Configuration;
+using SkyCD.SDK.Database.PluginData;
+using SkyCD.SDK.Localization;
+using SkyCD.SDK.UI;
 
 namespace SkyCD.Plugin.Sample.Config.Configuration;
 

@@ -4,9 +4,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
 using SkyCD.Plugin.Sample.Config.Models;
-using SkyCD.SDK.Collections;
-using SkyCD.SDK.Models;
-using SkyCD.SDK.Services;
+using SkyCD.SDK.Database.PluginData;
+using SkyCD.SDK.Database.Collections;
 
 namespace SkyCD.Plugin.Sample.Config.Tests;
 
@@ -21,7 +20,7 @@ internal sealed class SampleSettingsDatabase : IPluginDatabaseService
     public IPluginCollection<TRecord, TId> GetCollection<TRecord, TId>(string name)
         where TRecord : class, IModel<TId> where TId : notnull => throw new NotSupportedException();
 
-    public IPluginTemporaryCollection<TRecord, TId> CreateTemporaryCollection<TRecord, TId>(string name)
+    public ITemporaryCollection<TRecord, TId> CreateTemporaryCollection<TRecord, TId>(string name)
         where TRecord : class, IModel<TId> where TId : notnull => throw new NotSupportedException();
 
     internal sealed class SettingsCollection : IPluginSettingsCollection<SampleSettings, string>
